@@ -66,7 +66,69 @@ jobs:
                   "img_bg_vinyl",
               ):
                   text = text.replace(old, "android.R.drawable.ic_menu_gallery")
-              search.write_text(text, encoding="utf-8")
+              search.write_text(text, encoding="utf-8") me 
+          PY
+                - name: Parchear recursos y referencias básicas
+        run: |
+          mkdir -p app/src/main/res/drawable
+          python3 - << 'PY'
+          import base64
+          import re
+          from pathlib import Path
+
+          png = base64.b64decode(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+          )
+          for name in (
+              "img_soniq_icon.png",
+              "img_bg_nocturne.png",
+              "img_bg_vinyl.png",
+              "img_bg_aurora.png",
+          ):
+              target = Path("app/src/main/res/drawable") / name
+              if not target.exists():
+                  target.write_bytes(png)
+
+          for kt_path in Path("app/src/main/java").rglob("*.kt"):
+              text = kt_path.read_text(encoding="utf-8")
+              updated = re.sub(
+                  r"\b(?:R\.drawable\.)?img_bg_[A-Za-z0-9_]+\b",
+                  "android.R.drawable.ic_menu_gallery",
+                  text,
+              )
+              if updated != text:
+                  kt_path.write_text(updated, encoding="utf-8")
+          PY
+                - name: Parchear recursos y referencias básicas
+        run: |
+          mkdir -p app/src/main/res/drawable
+          python3 - << 'PY'
+          import base64
+          import re
+          from pathlib import Path
+
+          png = base64.b64decode(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+          )
+          for name in (
+              "img_soniq_icon.png",
+              "img_bg_nocturne.png",
+              "img_bg_vinyl.png",
+              "img_bg_aurora.png",
+          ):
+              target = Path("app/src/main/res/drawable") / name
+              if not target.exists():
+                  target.write_bytes(png)
+
+          for kt_path in Path("app/src/main/java").rglob("*.kt"):
+              text = kt_path.read_text(encoding="utf-8")
+              updated = re.sub(
+                  r"\b(?:R\.drawable\.)?img_bg_[A-Za-z0-9_]+\b",
+                  "android.R.drawable.ic_menu_gallery",
+                  text,
+              )
+              if updated != text:
+                  kt_path.write_text(updated, encoding="utf-8")
           PY
 
       - name: Compilar APK debug
