@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/img_soniq_icon"
+        android:drawable="@android:drawable/ic_menu_gallery"
         android:gravity="center" />
 </layer-list>
