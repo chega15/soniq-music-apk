@@ -1,34 +1,80 @@
-- name: Parchear recursos y Kotlin en un paso
-    run: |
-      mkdir -p app/src/main/res/drawable
-      python3 - <<'EOF'
-      from pathlib import Path
-      import base64
+name: Build Debug APK
 
-      png_1x1 = base64.b64decode(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-      )
-      for name in ("img_soniq_icon.png", "img_bg_nocturne.png", "img_bg_vinyl.png"):
-          p = Path("app/src/main/res/drawable") / name
-          if not p.exists():
-              p.write_bytes(png_1x1)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
 
-      demo = Path("app/src/main/java/com/example/data/DemoMusicCatalog.kt")
-      if demo.exists():
-          txt = demo.read_text(encoding="utf-8")
-          txt = txt.replace("R.drawable.img_bg_nocturne", "android.R.color.transparent")
-          txt = txt.replace("img_bg_nocturne", "android.R.color.transparent")
-          demo.write_text(txt, encoding="utf-8")
+permissions:
+  contents: read
 
-      search = Path("app/src/main/java/com/example/ui/screens/SearchScreen.kt")
-      if search.exists():
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Dar permiso a gradlew
+        run: chmod +x gradlew
+
+      - name: Crear debug.keystore
+        run: |
+          rm -f debug.keystore app/debug.keystore
+          keytool -genkeypair -v -keystore debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          cp debug.keystore app/debug.keystore
+
+      - name: Parchear recursos y Kotlin en un paso
+        run: |
+          mkdir -p app/src/main/res/drawable
+          python3 - <<'EOF'
+          from pathlib import Path
+          import base64
+
+          png_1x1 = base64.b64decode(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+          )
+          for name in ("img_soniq_icon.png", "img_bg_nocturne.png", "img_bg_vinyl.png"):
+              p = Path("app/src/main/res/drawable") / name
+              if not p.exists():
+                  p.write_bytes(png_1x1)
+
+          demo = Path("app/src/main/java/com/example/data/DemoMusicCatalog.kt")
+          if demo.exists():
+              txt = demo.read_text(encoding="utf-8")
+              txt = txt.replace("R.drawable.img_bg_nocturne", "android.R.color.transparent")
+              txt = txt.replace("img_bg_nocturne", "android.R.color.transparent")
+              demo.write_text(txt, encoding="utf-8")
+
+          search = Path("app/src/main/java/com/example/ui/screens/SearchScreen.kt")
+          if search.exists():
           txt = search.read_text(encoding="utf-8")
-          for old, new in [
-              ("R.drawable.img_bg_nocturne", "android.R.drawable.ic_menu_gallery"),
-              ("R.drawable.img_bg_vinyl", "android.R.drawable.ic_menu_gallery"),
-              ("img_bg_nocturne", "android.R.drawable.ic_menu_gallery"),
-              ("img_bg_vinyl", "android.R.drawable.ic_menu_gallery"),
-          ]:
-              txt = txt.replace(old, new)
-          search.write_text(txt, encoding="utf-8")
-      EOF
+              for old, new in [
+                  ("R.drawable.img_bg_nocturne", "android.R.drawable.ic_menu_gallery"),
+                  ("R.drawable.img_bg_vinyl", "android.R.drawable.ic_menu_gallery"),
+                  ("img_bg_nocturne", "android.R.drawable.ic_menu_gallery"),
+                  ("img_bg_vinyl", "android.R.drawable.ic_menu_gallery"),
+              ]:
+                  txt = txt.replace(old, new)
+              search.write_text(txt, encoding="utf-8")
+          EOF
+
+      - name: Compilar APK debug
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: soniq-music-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
