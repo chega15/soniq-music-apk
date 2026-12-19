@@ -1,0 +1,6 @@
+{
+  "name": "SONIQ Music",
+  "description": "Reproductor de música nativo en Kotlin y Jetpack Compose con temas claro, oscuro y personalizado, fondos fotográficos, letras sincronizadas con traducción y soporte español/inglés.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

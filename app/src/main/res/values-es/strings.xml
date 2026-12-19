@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">SONIQ Music</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_settings">Configuración</string>
+</resources>
